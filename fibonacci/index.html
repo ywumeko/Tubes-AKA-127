@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Kompleksitas Fibonacci — Pariwisata Indonesia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <main class="container">
+    <header class="header">
+      <div class="pill-tag">Tugas Besar AKA • IF-49-04 • Kelompok 127</div>
+      <h1>Kompleksitas Algoritma Fibonacci pada Proyeksi Pariwisata</h1>
+      <p class="subtitle">
+        Studi komparasi efisiensi waktu eksekusi antara <strong>Iteratif O(n)</strong> dan
+        <strong>Rekursif Naif O(2ⁿ)</strong> berbasis <em>Indonesia Tourism Destination Dataset</em>
+      </p>
+    </header>
+
+    <!-- Panel Kontrol (Syarat 1, 2, 3) -->
+    <section class="card controls-card">
+      <div class="controls-grid">
+        <div class="field">
+          <label for="packageSelect">1. Pilih Paket Wisata</label>
+          <select id="packageSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="algoMode">2. Pilih Metode Algoritma</label>
+          <select id="algoMode">
+            <option value="both" selected>Keduanya (Iteratif vs Rekursif)</option>
+            <option value="iterative">Hanya Iteratif — O(n)</option>
+            <option value="recursive">Hanya Rekursif Naif — O(2ⁿ)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="nInput">3. Ukuran Input (n) <span id="nLimitHint" class="hint-tag">Max 38</span></label>
+          <input type="number" id="nInput" min="1" max="38" value="20" />
+        </div>
+
+        <div class="field btn-field">
+          <button id="runBtn" type="button">Jalankan Analisis</button>
+        </div>
+      </div>
+      <p id="modeNote" class="mode-note">
+        Mode perbandingan aktif: nilai n dibatasi hingga 38 agar rekursif naif O(2ⁿ) tetap responsif. Pilih "Hanya Iteratif" untuk menguji hingga n = 10.000.
+      </p>
+    </section>
+
+    <!-- Detail Paket Wisata -->
+    <section class="card" id="packageInfo">
+      <p class="muted">Memuat dataset pariwisata Indonesia...</p>
+    </section>
+
+    <!-- Ringkasan Metrik -->
+    <section class="metrics-grid" id="metricsGrid">
+      <div class="card metric-card iter-card" id="iterCard">
+        <div class="card-top">
+          <span class="badge badge-iter">Iteratif • O(n)</span>
+          <span class="speed-tag">Efisien & Linear</span>
+        </div>
+        <h3>Algoritma Iteratif</h3>
+        <div class="metric-row">
+          <span>Hasil Fib(n)</span>
+          <strong class="mono" id="iterResult">-</strong>
+        </div>
+        <div class="metric-row">
+          <span>Jumlah Langkah (Loop)</span>
+          <strong class="mono" id="iterSteps">-</strong>
+        </div>
+        <div class="metric-row highlight-row">
+          <span>Running Time</span>
+          <strong class="mono" id="iterTime">-</strong>
+        </div>
+      </div>
+
+      <div class="card metric-card rec-card" id="recCard">
+        <div class="card-top">
+          <span class="badge badge-rec">Rekursif Naif • O(2ⁿ)</span>
+          <span class="speed-tag warn">Eksponensial</span>
+        </div>
+        <h3>Algoritma Rekursif Naif</h3>
+        <div class="metric-row">
+          <span>Hasil Fib(n)</span>
+          <strong class="mono" id="recResult">-</strong>
+        </div>
+        <div class="metric-row">
+          <span>Jumlah Langkah (Calls)</span>
+          <strong class="mono" id="recSteps">-</strong>
+        </div>
+        <div class="metric-row highlight-row">
+          <span>Running Time</span>
+          <strong class="mono" id="recTime">-</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grafik 1: Visualisasi Running Time (Syarat 5) -->
+    <section class="card chart-card">
+      <div class="section-head">
+        <div>
+          <h3>Grafik Perbandingan Running Time (ms)</h3>
+          <p class="chart-note">
+            Perbandingan waktu eksekusi aktual (milidetik) untuk setiap ukuran masukan i = 1 sampai n.
+          </p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="timeChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Grafik 2: Pertumbuhan Jumlah Operasi -->
+    <section class="card chart-card">
+      <div class="section-head">
+        <div>
+          <h3>Grafik Pertumbuhan Jumlah Langkah Operasi</h3>
+          <p class="chart-note">
+            Visualisasi lonjakan pemanggilan fungsi rekursif O(2ⁿ) dibandingkan iterasi loop O(n).
+          </p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="stepsChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Tabel Perbandingan Running Time (Syarat 4) -->
+    <section class="card table-card">
+      <div class="section-head">
+        <div>
+          <h3>Tabel Perbandingan Running Time & Operasi per Input (n)</h3>
+          <p class="chart-note">
+            Rincian hasil eksekusi untuk setiap ukuran masukan. (Menampilkan sampel bertahap jika n &gt; 50).
+          </p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="comparisonTable">
+          <thead>
+            <tr>
+              <th>Input (n)</th>
+              <th>Nilai Fib(n)</th>
+              <th>Steps Iteratif</th>
+              <th>Time Iteratif (ms)</th>
+              <th>Steps Rekursif</th>
+              <th>Time Rekursif (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="6" class="muted center">Belum ada data simulasi.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Grafik 3: Proyeksi Pariwisata -->
+    <section class="card chart-card">
+      <div class="section-head">
+        <div>
+          <h3>Rating Aktual Destinasi vs Proyeksi Fibonacci Ter-normalisasi</h3>
+          <p class="chart-note">
+            Perbandingan rating aktual destinasi pada paket terpilih terhadap pola deret Fibonacci yang dinormalisasi ke skala 0–5.
+          </p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="projectionChart"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
